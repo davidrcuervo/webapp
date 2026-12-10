@@ -1,7 +1,7 @@
 package com.laetienda.utils.service.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.model.messager.EmailMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +39,7 @@ public class ApiMessengerImplementation implements ApiMessenger{
             ResponseEntity<String> response = client.post().uri(address)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(json.writeValueAsBytes(message)).retrieve().toEntity(String.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("API_MAIL::send. $error: {}", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
@@ -61,7 +61,7 @@ public class ApiMessengerImplementation implements ApiMessenger{
                 message.setJsonItem(temp);
             }
 
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("API_MAIL::beforeSend. $error: {}", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }

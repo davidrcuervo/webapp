@@ -1,6 +1,6 @@
 package com.laetienda.kcUser.configuration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.lib.service.ToolBoxService;
 import com.laetienda.lib.service.ToolBoxServiceImpl;
 import com.laetienda.utils.lib.UtilsBox;

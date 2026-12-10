@@ -1,7 +1,7 @@
 package com.laetienda.lib.exception;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.lib.model.Mistake;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,7 @@ public class CustomRestClientExceptionDeprecated extends HttpClientErrorExceptio
 
         try {
             mistake = new ObjectMapper().readValue(e.getResponseBodyAsString(), Mistake.class);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.error("{}: {}", ex.getClass().getSimpleName(), ex.getMessage());
             log.debug(ex.getMessage(), ex);
 

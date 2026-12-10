@@ -86,7 +86,7 @@ public class ToolBoxServiceImpl implements ToolBoxService {
     @Override
     public String getEncode64(String username, String password) {
         String creds = String.format("%s:%s", username, password);
-        String result = new String(org.apache.tomcat.util.codec.binary.Base64.encodeBase64String(creds.getBytes()));
+        String result = Base64.getEncoder().encodeToString(creds.getBytes());
         return "Basic " + result;
     }
 

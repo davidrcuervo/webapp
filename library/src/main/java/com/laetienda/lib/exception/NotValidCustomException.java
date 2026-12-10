@@ -1,7 +1,7 @@
 package com.laetienda.lib.exception;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.lib.model.Mistake;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,7 +83,7 @@ public class NotValidCustomException extends Exception{
             if(!body.isBlank()) {
                 this.mistake = new ObjectMapper().readValue(body, Mistake.class);
             }
-        }catch(JsonProcessingException je){
+        }catch(JacksonException je){
             log.error("Failed to parse response body from http error. {} -> {}", je.getClass().getSimpleName(), je.getMessage());
 
         }finally{

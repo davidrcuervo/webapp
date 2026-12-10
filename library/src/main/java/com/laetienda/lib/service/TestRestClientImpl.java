@@ -1,8 +1,7 @@
 package com.laetienda.lib.service;
 
-import org.apache.tomcat.util.codec.binary.Base64;
+import java.util.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -15,10 +14,13 @@ import java.util.Map;
 @Service
 public class TestRestClientImpl implements TestRestClient {
 
-    private TestRestTemplate restclient;
+    private RestTemplate restclient;
 
     public TestRestClientImpl() {
-        restclient = new TestRestTemplate();
+        restclient = new RestTemplate();
+        // TestRestTemplate (removed in Spring Boot 4) never threw on 4xx/5xx; replicate that
+        // so callers keep receiving the ResponseEntity and can read error bodies (e.g. Mistake).
+        restclient.setErrorHandler(response -> false);
     }
 
     @Override
@@ -49,7 +51,7 @@ public class TestRestClientImpl implements TestRestClient {
 
     private String getEncode64(String username, String password){
         String creds = String.format("%s:%s", username, password);
-        String result = new String(Base64.encodeBase64String(creds.getBytes()));
+        String result = Base64.getEncoder().encodeToString(creds.getBytes());
         return "Basic " + result;
     }
 }

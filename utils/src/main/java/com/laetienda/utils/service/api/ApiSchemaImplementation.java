@@ -1,7 +1,7 @@
 package com.laetienda.utils.service.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.lib.service.ToolBoxService;
 import com.laetienda.model.schema.DbItem;
 import com.laetienda.lib.options.Attention;
@@ -162,7 +162,7 @@ public class ApiSchemaImplementation extends ApiRestClientImplementation impleme
                     result,
                     json.getTypeFactory().constructCollectionType(List.class, clazz)
             );
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("API_SCHEMA::findByQuery. $error: {} ", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
@@ -182,7 +182,7 @@ public class ApiSchemaImplementation extends ApiRestClientImplementation impleme
             return json.readValue(result,
                     json.getTypeFactory().constructCollectionType(List.class, clazz)
             );
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("API_SCHEMA::findByQueryByClientRegistrationId. $error: {} ", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
 

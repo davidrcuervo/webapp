@@ -1,7 +1,7 @@
 package com.laetienda.utils.service.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.lib.service.ToolBoxService;
 import com.laetienda.model.kc.KcUser;
 import com.laetienda.model.user.Usuario;
@@ -105,7 +105,7 @@ public class ApiUserImplementation extends ApiRestClientImplementation implement
         try {
             String response = super.get(null, findUri);
             return json.readValue(response, KcUser.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("API_USER::getCurrentUser. | $error: {}", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
@@ -118,7 +118,7 @@ public class ApiUserImplementation extends ApiRestClientImplementation implement
         try {
             String response = super.get(a -> a.put("jwtToken", jwtToken), findUri);
             return json.readValue(response, KcUser.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("API_USER::getCurrentUser | $error: {}", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
@@ -142,7 +142,7 @@ public class ApiUserImplementation extends ApiRestClientImplementation implement
             );
 
             return json.readValue(response, KcUser.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
     }
