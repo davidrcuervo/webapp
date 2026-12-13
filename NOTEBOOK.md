@@ -77,3 +77,39 @@ public void $NAME_OF_TEST$() throws Exception {
 @Value("${$VALUE$}")
 private String
 ```
+
+
+# BUILD
+## Build libraries
+
+**Library - development**
+```bash
+mvn clean install -f library/pom.xml \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
+-Daether.installer.hardLink=false
+```
+
+**Model - development**
+```bash
+mvn clean install -f model/pom.xml \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
+-Daether.installer.hardLink=false
+```
+
+**Utils- development**
+```bash
+mvn clean install -f utils/pom.xml \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
+-Daether.installer.hardLink=false
+```
+
+# TEST
+
+**Test User specific method**
+```bash
+mvn clean test -f userKc/pom.xml \
+-Dtest='SimpleTest#value' \
+-Dencrypt.key=secret -Dencrypt.salt=deadbeef \
+-Djasypt.encryptor.password=$(cat /run/secrets/jasypt-password) \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/
+```

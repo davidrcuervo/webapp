@@ -1,7 +1,7 @@
 package com.laetienda.kcUser.respository;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.model.kc.KcToken;
 import com.laetienda.model.kc.KcUser;
 import org.keycloak.representations.idm.UserRepresentation;
@@ -63,7 +63,7 @@ public class KcUserRepositoryImplementation implements KcUserRepository {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(json.writeValueAsBytes(userRepresentation))
                     .retrieve().toBodilessEntity();
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("USER_REPOSITORY::create. {}", e.getMessage());
             throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }

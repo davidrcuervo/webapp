@@ -37,7 +37,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(UserTestConfiguration.class)
+@Import({
+        UserTestConfiguration.class,
+        UserTestMvcRepository.class
+})
 class UserTest {
     private final static Logger log = LoggerFactory.getLogger(UserTest.class);
     private final String userPassword = "secretPassword";

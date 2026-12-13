@@ -307,7 +307,7 @@ services:
       target: testcontainer
 
   claude:
-    image: ${WEBAPP_NAME}/claude:2.1.330
+    image: ${WEBAPP_NAME}/claude:2.1.346
     init: true
     entrypoint: ["/home/claude/.local/bin/claude"]
     working_dir: /home/claude/${WEBAPP_NAME}
@@ -318,6 +318,8 @@ services:
       CLAUDE_CONFIG_DIR: /home/claude/.claude
     secrets:
       - jasypt-password
+      - encrypt-salt
+      - encrypt-key
     build:
       target: claude
       args:
@@ -335,3 +337,7 @@ networks:
 secrets:
   jasypt-password:
     file: docker/private/jasypt-password.txt
+  encrypt-key:
+    file: docker/private/encrypt-key.txt
+  encrypt-salt:
+    file: docker/private/encrypt-salt.txt

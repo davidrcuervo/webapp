@@ -19,9 +19,9 @@ RUN export DOCKER_GID=$(cat /opt/docker/webapp.env | grep DOCKER_GID | awk -F "=
 
 #Import certficates
 RUN sudo install -d -g docker -m 0750 certs
-COPY ./docker/private/keys/*.crt certs
+COPY ./docker/private/*.crt certs
 RUN chmod 744 certs/*.crt
-COPY ./docker/private/keys/*.key certs
+COPY ./docker/private/*.key certs
 RUN chmod 700 certs/*.key
 
 
@@ -61,10 +61,10 @@ RUN rm /opt/jasypt/jasypt-1.9.3-dist.zip
 RUN chmod 755 /opt/jasypt/jdecrypt.sh
 
 ##INSTALL maven
-COPY ./docker/Software/apache-maven-3.10.1-bin.tar.gz /opt/myjava/
-RUN tar -xzvf apache-maven-3.10.1-bin.tar.gz
-RUN rm apache-maven-3.10.1-bin.tar.gz
-ENV M2_HOME=/opt/myjava/apache-maven-3.10.1
+COPY ./docker/Software/apache-maven-3.10.3-bin.tar.gz /opt/myjava/
+RUN tar -xzvf apache-maven-3.10.3-bin.tar.gz
+RUN rm apache-maven-3.10.3-bin.tar.gz
+ENV M2_HOME=/opt/myjava/apache-maven-3.10.3
 ENV M2=$M2_HOME/bin
 
 ##SET Java environment variables

@@ -1,6 +1,6 @@
 package com.laetienda.kcUser;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.model.kc.KcUser;
 import com.laetienda.model.user.TestUserDto;
 import com.laetienda.model.user.Usuario;
@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Component
 public class UserTestMvcRepository {
 
     @Value("${api.kcUser.find.uri}")
