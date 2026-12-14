@@ -1,12 +1,13 @@
 #!/bin/bash
 
-DIR="$(pwd)/src"
-OUTPUT_DIR="$(pwd)/target"
+WEBAPP_HOME="${WEBAPP_HOME:-/webapp}"
+DIR="$WEBAPP_HOME/src"
+OUTPUT_DIR="$WEBAPP_HOME/target"
 
 function safestart() {
-  if "$HOME/bin/test.sh" "$1"; then
+  if "$WEBAPP_HOME/bin/test.sh" "$1"; then
     echo "INFO: Test completed successfully."
-    $HOME/bin/start.sh "$1" "$2"
+    $WEBAPP_HOME/bin/start.sh "$1" "$2"
   else
     echo "ERROR: Test failed."
     exit 1

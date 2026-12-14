@@ -1,5 +1,7 @@
 #!/bin/bash
-JASYPT_PASSWORD=$(cat /run/secrets/jasypt-password)
+ENCRYPT_KEY=$(cat /run/secrets/encrypt-key)
+ENCRYPT_SALT=$(cat /run/secrets/encrypt-salt)
+WEBAPP_HOME="${WEBAPP_HOME:-/webapp}"
 
 function arret(){
   echo "Stopping container process..."
@@ -17,8 +19,9 @@ function run() {
 }
 
 function start() {
-  java -ea -Djasypt.encryptor.password=$JASYPT_PASSWORD \
-  -Dspring.config.additional-location=$HOME/API/,$HOME/etc/ \
+  java -ea "-Dencrypt.key=$ENCRYPT_KEY" \
+  "-Dencrypt.salt=$ENCRYPT_SALT" \
+  "-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/" \
   -jar "$JAR_FILE"
 }
 
@@ -32,12 +35,18 @@ if [ -z "$2" ]; then
   exit 1
 fi
 
-if [ -z "$JASYPT_PASSWORD" ]; then
-  echo "ERROR. Jasypt password is unset." >&2
+if [ -z "$ENCRYPT_KEY" ]; then
+  echo "ERROR. Encrypt password is unset." >&2
   exit 1
 fi
 
-JAR_FILE="$HOME/target/$1/$1.jar"
+if [ -z "$ENCRYPT_SALT" ]; then
+  echo "ERROR. Encrypt salt is unset." >&2
+  exit 1
+fi
+
+
+JAR_FILE="$WEBAPP_HOME/target/$1/$1.jar"
 echo "INFO: Jar file is: $JAR_FILE"
 echo "INFO: Service will run on port: $2"
 trap 'arret "$2"' SIGTERM SIGINT SIGQUIT SIGHUP

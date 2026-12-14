@@ -31,13 +31,21 @@ RUN chmod 700 certs/*.key
 ###############################
 FROM etimage AS etjava
 
+## Create directories
+ARG WEBAPP_HOME=/app
+ENV WEBAPP_HOME=${WEBAPP_HOME}
+#RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME
+
 #Create java user and assign java user to docker group
 RUN useradd -g docker -c "Java user" --shell /bin/bash --create-home --home-dir /opt/myjava javauser
+RUN useradd -g docker -c "Webapp application user" --shell /bin/bash --create-home --home-dir $WEBAPP_HOME webappuser
 
-## Create directories
-RUN sudo install -d -g docker -m 0750 /opt/webapp
-RUN sudo install -d -g docker -m 0750 /opt/webapp/bin
-ENV WEBAPP_HOME=/opt/webapp
+RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME/bin
+RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME/src
+RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME/target
+RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME/API
+RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME/etc
+RUN sudo install -d -o webappuser -g docker -m 0750 $WEBAPP_HOME/lib
 
 #create directory and set permissions
 WORKDIR /opt/myjava
@@ -71,13 +79,14 @@ RUN keytool -import -trustcacerts -keystore "$JAVA_HOME/lib/security/cacerts" -s
 
 ## INSTALL ENCRYPTOR
 ##Copy scripts
-COPY --chmod=0750 --chown=javauser:docker ./docker/scripts/webapp/. /opt/webapp/bin/.
+COPY --chmod=0750 --chown=webapp:docker ./docker/scripts/webapp/. $WEBAPP_HOME/bin/.
 
 ##Compile library to have access to encyptor
-RUN --mount=type=bind,source=library,target=/tmp/library \
-    mvn clean install -f /tmp/library/pom.xml \
-    -Dmaven.repo.local=/opt/myjava/.m2/repository \
-    -Pcontainer -Dcontainer.target.dir=/opt/webapp/src/library
+RUN --mount=type=bind,source=library,target=$WEBAPP_HOME/src/library \
+    runuser -u webappuser -- \
+    mvn clean install -f $WEBAPP_HOME/src/library/pom.xml \
+    -Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
+    -Pcontainer -Dcontainer.target.dir=$WEBAPP_HOME/target/library
 
 ##CREATE OPERATING SYSTEM USERS
 WORKDIR /opt/docker
@@ -100,8 +109,6 @@ RUN export APP_USER_TEST_ENC_PASSWORD=$(cat /opt/docker/webapp.env | grep APP_US
     useradd -c "Simple user." --password "$SAMSEPI0L_CYPHERED_PASSWORD" --shell /bin/bash --create-home --home-dir /home/samsepi0l samsepi0l
 
 #remove sesitive files from image
-#RUN rm admuser-password.txt
-#RUN rm samsepi0l-password.txt
 RUN rm encrypt-key.txt
 RUN rm encrypt-salt.txt
 
@@ -182,38 +189,31 @@ ENV PATH="$HOME/keycloak-26.8.2/bin:$PATH"
 ############################################
 ## MY webapp IMAGE
 ############################################
-FROM etjava AS etwebapp
-#USER root
-RUN useradd -g docker -c "Usuario application user" --shell /bin/bash --create-home --home-dir /opt/webapp webappuser
+FROM etjava AS webapp
 
-USER webappuser
 STOPSIGNAL SIGINT
 
-#Set application folder
-WORKDIR /opt/webapp
-ENV HOME=/opt/webapp
-
-RUN mkdir -m 750 src
-RUN mkdir -m 750 target
-RUN mkdir -m 750 API
-RUN mkdir -m 750 bin
-RUN mkdir -m 750 etc
-RUN mkdir -m 750 lib
-
-COPY --chmod=0750 --chown=webappuser:docker ./API/. API/.
-COPY --chmod=0750 --chown=webappuser:docker ./application.yml etc/.
-COPY --chmod=0750 --chown=webappuser:docker ./docker/Software/junit-platform-console-standalone-6.0.3.jar lib/.
+COPY --chmod=0750 --chown=webappuser:docker ./API/. $WEBAPP_HOME/API/.
+COPY --chmod=0750 --chown=webappuser:docker ./application.yml $WEBAPP_HOME/etc/.
+COPY --chmod=0750 --chown=webappuser:docker ./docker/Software/junit-platform-console-standalone-6.1.3.jar $WEBAPP_HOME/lib/.
 
 #Clone the application
-RUN --mount=type=bind,source=model,target=src/model bin/compile.sh model
-RUN --mount=type=bind,source=utils,target=src/utils bin/compile.sh utils
+RUN --mount=type=bind,source=model,target=$WEBAPP_HOME/src/model \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh model
+
+RUN --mount=type=bind,source=utils,target=$WEBAPP_HOME/src/utils \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh utils
 
 ############################################
 ## USER SERVICE
 ############################################
-FROM etwebapp AS etuser
+FROM webapp AS user
 
-RUN --mount=type=bind,source=userKc,target=src/userKc bin/compile.sh userKc
+RUN --mount=type=bind,source=userKc,target=$WEBAPP_HOME/src/userKc \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh userKc
 
 ############################################
 ## SCHEMA SERVICE
@@ -247,7 +247,7 @@ RUN --mount=type=bind,source=frontend,target=src/frontend bin/compile.sh fronten
 ## CLAUDE
 ############################################
 
-FROM etjava as claude
+FROM webapp as claude
 
 RUN PASSWORD=$(openssl passwd -1 secret) && \
     useradd -c "User to run claude assistant" \
@@ -257,14 +257,16 @@ RUN PASSWORD=$(openssl passwd -1 secret) && \
     --create-home --home-dir /home/claude \
     claudia
 
-RUN chown -R javauser:docker /opt/myjava/.m2 && \
-    chmod -R g+rwX /opt/myjava/.m2 && \
-    find /opt/myjava/.m2 -type d -exec chmod g+s {} +
+RUN chmod -R g+rwX $WEBAPP_HOME/.m2 && \
+    find $WEBAPP_HOME/.m2 -type d -exec chmod g+s {} +
+RUN chmod -R g+w $WEBAPP_HOME/target
+RUN chmod -R g+w $WEBAPP_HOME/lib
 
 USER claudia
 WORKDIR /home/claude
+ENV HOME=/home/claude
+
 RUN curl -fsSL -O https://claude.ai/install.sh
 RUN chmod +x install.sh
 RUN ./install.sh
 RUN rm install.sh
-ENV HOME=/home/claude

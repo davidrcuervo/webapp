@@ -37,6 +37,7 @@ services:
       args:
         - ARCHITECTURE=${ARCHITECTURE}
         - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
 
   keycloak:
     image: ${WEBAPP_NAME}/keycloak:26.8.2
@@ -68,6 +69,7 @@ services:
       args:
         - ARCHITECTURE=${ARCHITECTURE}
         - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
 
   nginx:
     image: ${WEBAPP_NAME}/nginx:1.28
@@ -112,6 +114,7 @@ services:
       args:
         - ARCHITECTURE=${ARCHITECTURE}
         - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
 #    volumes:
 #      - ./docker/scripts/jasypt/jdecrypt.sh:/opt/jasypt/jdecrypt.sh
 
@@ -124,28 +127,31 @@ services:
       - userKc
       - ${PORT_USUARIO}
     secrets:
-      - jasypt-password
+      - encrypt-salt
+      - encrypt-key
     depends_on:
-      keycloak:
+      nginx:
           condition: service_healthy
     networks:
       - backend
     ports:
-      - "8081:8081"
+      - "${PORT_USUARIO}:${PORT_USUARIO}"
     env_file:
       - .env
-    environment:
-      - HOME=/opt/webapp
     healthcheck:
-      test: [ "CMD","curl","--fail","http://user:8081/actuator/health" ]
+      test: [ "CMD","curl","--fail","http://user:${PORT_USUARIO}/actuator/health" ]
       interval: 20s
       timeout: 10s
       retries: 5
       start_period: 2m
     build:
-      target: etuser
-    volumes:
-      - ./application.yml:/opt/webapp/etc/application.yml
+      target: user
+      args:
+        - ARCHITECTURE=${ARCHITECTURE}
+        - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
+#    volumes:
+#      - ./application.yml:/opt/webapp/etc/application.yml
 #      - ./docker/scripts/webapp:/opt/webapp/bin
 
   schema:
@@ -326,11 +332,20 @@ services:
       args:
         - ARCHITECTURE=${ARCHITECTURE}
         - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
     networks:
       - backend
     volumes:
       - ./.claude_config:/home/claude/.claude
       - ./:/home/claude/${WEBAPP_NAME}
+      - ./docker/scripts/webapp:$WEBAPP_HOME/bin
+      - ./API:$WEBAPP_HOME/API
+      - ./application.yml:$WEBAPP_HOME/etc/application.yml
+      - ./library:$WEBAPP_HOME/src/library
+      - ./model:$WEBAPP_HOME/src/model
+      - ./utils:$WEBAPP_HOME/src/utils
+      - ./userKc:$WEBAPP_HOME/src/userKc
+      - ./schema:$WEBAPP_HOME/src/schema
 
 networks:
   backend:

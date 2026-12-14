@@ -85,39 +85,59 @@ private String
 **Library - development**
 ```bash
 mvn clean install -f library/pom.xml \
--Dmaven.repo.local=/opt/myjava/.m2/repository \
+-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
 -Daether.installer.hardLink=false
 ```
 
 **Model - development**
 ```bash
 mvn clean install -f model/pom.xml \
--Dmaven.repo.local=/opt/myjava/.m2/repository \
+-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
 -Daether.installer.hardLink=false
 ```
 
 **Utils- development**
 ```bash
 mvn clean install -f utils/pom.xml \
--Dmaven.repo.local=/opt/myjava/.m2/repository \
+-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
 -Daether.installer.hardLink=false
+```
+
+**Schema - development**
+```
+mvn clean install -f schema/pom.xml \
+-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
+-Dencrypt.key="$(cat /run/secrets/encrypt-key)" \
+-Dencrypt.salt="$(cat /run/secrets/encrypt-salt)" \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
+-Daether.installer.hardLink=false
+```
+
+## Build - User Module
+```
+mvn clean install -f userKc/pom.xml \
+-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
+-Dencrypt.key="$(cat /run/secrets/encrypt-key)" \
+-Dencrypt.salt="$(cat /run/secrets/encrypt-salt)" \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/
 ```
 
 # TEST
 
 ## Test - User Module
 
-**Test all**
+### Test - User Module - Development
+
+**Test all - dev**
 ```bash
 ( set -a; . <(tr -d '\r' < .env | grep -E '^[A-Za-z_][A-Za-z0-9_]*='); set +a
 mvn clean test -f userKc/pom.xml \
 -Dmaven.repo.local=/opt/myjava/.m2/repository \
 -Dencrypt.key=$(cat /run/secrets/encrypt-key) \
 -Dencrypt.salt=$(cat /run/secrets/encrypt-salt) \
--Djasypt.encryptor.password=$(cat /run/secrets/jasypt-password) \
 -Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ )
 ```
-**Test User specific method**
+**Test User specific method - dev**
 ```bash
 ( set -a; . <(tr -d '\r' < .env | grep -E '^[A-Za-z_][A-Za-z0-9_]*='); set +a
 mvn clean test -f userKc/pom.xml -Dtest='UserTest#find' \
@@ -126,6 +146,37 @@ mvn clean test -f userKc/pom.xml -Dtest='UserTest#find' \
 -Dencrypt.salt="$(cat /run/secrets/encrypt-salt)" \
 -Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ )
 ```
+
+### Test - User Module - Production
+```
+java -cp "$WEBAPP_HOME/lib/junit-platform-console-standalone-6.0.3.jar:$DIR/classes:$DIR/test-classes:$WEBAPP_HOME/lib/*" \
+  "-Dencrypt.key=$ENCRYPT_KEY" \
+  "-Dencrypt.salt=$ENCRYPT_SALT" \
+  "-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/" \
+  org.junit.platform.console.ConsoleLauncher execute \
+  --scan-classpath
+```
+
+## Test - Schema module
+
+**test all**
+```
+mvn clean test -f schema/pom.xml \
+"-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
+"-Dencrypt.key=$(cat /run/secrets/encrypt-key)" \
+"-Dencrypt.salt=$(cat /run/secrets/encrypt-salt)" \
+"-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/"
+```
+
+# RUNNING
+## User module
+```bash
+java -ea -Dencrypt.key=$(cat /run/secrets/encrypt-key) \
+-Dencrypt.salt=$(cat /run/secrets/encrypt-salt) \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
+-jar /opt/myjava/.m2/repository/com/laetienda/userKc/1.0-SNAPSHOT/userKc-1.0-SNAPSHOT.jar
+```
+
 # DEPRECATED
 
 ## Encrypt passwords

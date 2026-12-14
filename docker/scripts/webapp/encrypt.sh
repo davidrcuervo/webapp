@@ -2,7 +2,8 @@
 
 set -euo pipefail
 
-R=/opt/myjava/.m2/repository \
+WEBAPP_HOME="${WEBAPP_HOME:-/webapp}"
+R="$WEBAPP_HOME/.m2/repository"
 
 JAVA_OPTS=()
 

@@ -1,7 +1,7 @@
 package com.laetienda.schema.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.lib.exception.NotValidCustomException;
 import com.laetienda.lib.service.ToolBoxService;
 import com.laetienda.model.schema.DbItem;
@@ -94,7 +94,7 @@ public class ItemServiceImplementation implements ItemService{
             return clazz.cast(item);
 //            return ((T) item);
 
-        }catch (JsonProcessingException ex1){
+        }catch (JacksonException ex1){
             log.error("SCHEMA_SERVICE::create $error: {}", ex1.getMessage());
             log.trace(ex1.getMessage(), ex1);
             throw new NotValidCustomException(ex1.getMessage(), HttpStatus.BAD_REQUEST, "item");
@@ -250,7 +250,7 @@ public class ItemServiceImplementation implements ItemService{
                 String message = String.format("%s can't edit the item with id. $id: %d", request.getUserPrincipal().getName(), newItem.getId());
                 throw new NotValidCustomException(message, HttpStatus.UNAUTHORIZED, "item");
             }
-        } catch (JsonProcessingException ex1) {
+        } catch (JacksonException ex1) {
             log.error("ITEM_SERVICE::update $error: {}", ex1.getMessage());
             log.trace(ex1.getMessage(), ex1);
             throw new NotValidCustomException(ex1.getMessage(), HttpStatus.BAD_REQUEST, "item");

@@ -4,13 +4,13 @@ webapp:
     admin:
       username: ${APP_USER_ADMIN_USERNAME}
       password: ${APP_USER_ADMIN_ENC_PASSWORD}
-      userId: 9dd2cbac-63a2-4bb6-9cb5-dd6a0b6e3195
+      userId: f0db0426-7818-4b0b-b99e-7660df57fa7e
     test:
       username: ${APP_USER_TEST_USERNAME}
       password: ${APP_USER_TEST_ENC_PASSWORD}
-      userId: 917b55e7-6407-44e9-b441-7800cb9a5986
+      userId: 022c5e3b-08f3-4ab2-85f2-05351ac9d6c2
     service:
-      userId: 7df73dc3-64d0-40c2-988b-b1c53bff880f
+      userId: 56e817f3-5ea8-4b79-9680-bc699aa5e277
   messenger:
     enable: true
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**La eTienda** — a multi-module Spring Boot 3.5.12 / Java 25 e-commerce/business platform. It consists of independent microservices fronted by Nginx, secured via Keycloak OAuth2/JWT, with all sensitive config values encrypted using Jasypt.
+**La eTienda** — a multi-module Spring Boot 4.2.0 / Java 25 e-commerce/business platform. It consists of independent microservices fronted by Nginx, secured via Keycloak OAuth2/JWT, with all sensitive config values encrypted using Jasypt.
 
 Project can be deployed in **production** or **development**. Commands and script to deploy are similar but not always the same. Production environment runs completely in docker containers while development environment may run in IntelliJ or bash.
 
@@ -66,9 +66,10 @@ docker compose up -d user schema messenger company frontend
 
 **Run java modules - development**
 ```bash
-java -ea -Djasypt.encryptor.password=$(cat /run/secrets/jasypt-password) \
+java -ea -Dencrypt.key=$(cat /run/secrets/encrypt-key) \
+-Dencrypt.salt=$(cat /run/secrets/encrypt-salt) \
 -Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
--jar /home/claude/.m2/repository/com/laetienda/<module_name>/1.0-SNAPSHOT/<module_name>-1.0-SNAPSHOT.jar
+-jar /opt/myjava/.m2/repository/com/laetienda/<module_name>/1.0-SNAPSHOT/<module_name>-1.0-SNAPSHOT.jar
 ```
 
 **Run all java modules script - development**
@@ -107,7 +108,9 @@ psql -U "$SCHEMA_KEYCLOAK_USERNAME" "$PG_URL"
 ```bash
 # All tests in a module
 mvn test <module_name>/pom.xml \
--Djasypt.encryptor.password=$(cat /run/secrets/jasypt-password) \
+-Dmaven.repo.local=/opt/myjava/.m2/repository \
+-Dencrypt.key=$(cat /run/secrets/encrypt-key) \
+-Dencrypt.salt=$(cat /run/secrets/encrypt-salt) \
 -Dspring.config.additional-location=$(pwd)/API/,$(pwd)/
 ```
 
