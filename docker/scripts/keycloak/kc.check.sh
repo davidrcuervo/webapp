@@ -25,7 +25,7 @@ fi
 
 KC_CONFIG_SERVER="${KC_CONFIG_SERVER:-https://localhost:$PORT_KEYCLOAK}"
 
-APP_TEST_USER_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$APP_USER_TEST_ENC_PASSWORD")
+APP_TEST_USER_PASSWORD=$(encrypt.sh "$APP_USER_TEST_ENC_PASSWORD")
 
 kcadm.sh config credentials \
 --server $KC_CONFIG_SERVER \

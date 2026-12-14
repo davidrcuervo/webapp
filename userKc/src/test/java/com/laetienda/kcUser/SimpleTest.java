@@ -12,17 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SimpleTest {
     private static final Logger log = LoggerFactory.getLogger(SimpleTest.class);
 
-    @Value("${webapp.test.cipher}")
-    private String cypherTest;
-
     @Test
     void helloWorld(){
         assertTrue(true);
-    }
-
-    @Test
-    void value() throws Exception{
-        assertEquals("\"uHPihSFWNl1tgNCnNm3RMI>\\\"", cypherTest);
-        log.debug(cypherTest);
     }
 }

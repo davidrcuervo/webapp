@@ -35,9 +35,9 @@ if [ -z "$PORT_KEYCLOAK_MANAGEMENT" ]; then
   exit 1
 fi
 
-export KC_BOOTSTRAP_ADMIN_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$KC_BOOTSTRAP_ADMIN_ENC_PASSWORD")
+export KC_BOOTSTRAP_ADMIN_PASSWORD=$(encrypt.sh "$KC_BOOTSTRAP_ADMIN_ENC_PASSWORD")
 
-SCHEMA_KEYCLOAK_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$SCHEMA_KEYCLOAK_ENC_PASSWORD")
+SCHEMA_KEYCLOAK_PASSWORD=$(encrypt.sh "$SCHEMA_KEYCLOAK_ENC_PASSWORD")
 
 echo "keycloak username: $KC_BOOTSTRAP_ADMIN_USERNAME"
 echo "keycloak database type: $SCHEMA_TYPE"

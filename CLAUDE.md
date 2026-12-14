@@ -45,7 +45,9 @@ docker compsoe build frontend
 #Notice it will test the code, if testing fails, jar file will not be created.
 #Testing required postgres, keycloak and nginx to be running
 mvn clean install -f <module_name>/pom.xml \
--Djasypt.encryptor.password=$(cat /run/secrets/jasypt-password) \
+-Dmaven.repo.local=/opt/myjava/.m2/repository \
+-Dencrypt.key="$(cat /run/secrets/encrypt-key)" \
+-Dencrypt.salt="$(cat /run/secrets/encrypt-salt)" \
 -Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ \
 -Daether.installer.hardLink=false
 ```

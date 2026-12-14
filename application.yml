@@ -4,17 +4,15 @@ webapp:
     admin:
       username: ${APP_USER_ADMIN_USERNAME}
       password: ${APP_USER_ADMIN_ENC_PASSWORD}
-      userId: 74d3e86f-5c2c-4ec6-852d-d0f6e809db60
+      userId: 9dd2cbac-63a2-4bb6-9cb5-dd6a0b6e3195
     test:
       username: ${APP_USER_TEST_USERNAME}
       password: ${APP_USER_TEST_ENC_PASSWORD}
-      userId: 60d72d0e-4840-4ac6-aa70-d66da74b11a4
+      userId: 917b55e7-6407-44e9-b441-7800cb9a5986
     service:
-      userId: 9e310806-3e65-4850-bdbe-7c1d6ae7033b
+      userId: 7df73dc3-64d0-40c2-988b-b1c53bff880f
   messenger:
     enable: true
-  test:
-    cipher: '{cipher}f616416045daf249ab2d30d67d783f41f1b705e1413c315cc9359953493e3f1818e254233ad9f8f24cd3a2ffc9f47c59'
 
 #LOGGING
 logging:

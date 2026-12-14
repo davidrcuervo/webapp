@@ -2,7 +2,7 @@
 
 function install(){
 #set admin credentials
-KC_ADMIN_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$KC_BOOTSTRAP_ADMIN_ENC_PASSWORD")
+KC_ADMIN_PASSWORD=$(encrypt.sh "$KC_BOOTSTRAP_ADMIN_ENC_PASSWORD")
 kcadm.sh config credentials \
 --server $KC_CONFIG_SERVER \
 --realm master \
@@ -25,7 +25,7 @@ kcadm.sh update users/$HOME_MASTER_USER_ID -r master \
 
 #create realm
 echo "Create realm"
-SMTP_EMAIL_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$SMTP_EMAIL_ENC_PASSWORD")
+SMTP_EMAIL_PASSWORD=$(encrypt.sh "$SMTP_EMAIL_ENC_PASSWORD")
 REALM_ID=$(kcadm.sh create realms -s realm=etrealm \
 -s enabled=true \
 -s verifyEmail=true \
@@ -56,7 +56,7 @@ kcadm.sh create roles -r etrealm -s name=role_service -s 'description=Applicatio
 #CREATE KC CLIENTS (one for each microservice)
 #create client for frontend
 echo "Create frontend client"
-KC_FRONTEND_CLIENT_ID_SECRET=$(/opt/jasypt/jdecrypt.sh "$KC_FRONTEND_CLIENT_ENC_PASSWORD")
+KC_FRONTEND_CLIENT_ID_SECRET=$(encrypt.sh "$KC_FRONTEND_CLIENT_ENC_PASSWORD")
 kcadm.sh create clients -r etrealm -f - << EOF
 {
   "clientId":"$KC_FRONTEND_CLIENT_ID",
@@ -74,7 +74,7 @@ EOF
 
 #create client for user microservice
 echo "Create user client"
-KC_USER_CLIENT_ID_SECRET=$(/opt/jasypt/jdecrypt.sh "$KC_USER_CLIENT_ENC_PASSWORD")
+KC_USER_CLIENT_ID_SECRET=$(encrypt.sh "$KC_USER_CLIENT_ENC_PASSWORD")
 kcadm.sh create clients -r etrealm -f - << EOF
 {
   "clientId":"$KC_USER_CLIENT_ID",
@@ -97,7 +97,7 @@ kcadm.sh update clients/"$CLIENT_ID"/default-client-scopes/"$KC_ADMIN_API_SCOPE_
 
 #create client for webapp microservices
 echo "Create webapp client"
-KC_WEBAPP_CLIENT_ID_SECRET=$(/opt/jasypt/jdecrypt.sh "$KC_WEBAPP_CLIENT_ENC_PASSWORD")
+KC_WEBAPP_CLIENT_ID_SECRET=$(encrypt.sh "$KC_WEBAPP_CLIENT_ENC_PASSWORD")
 kcadm.sh create clients -r etrealm -f - << EOF
 {
   "clientId":"$KC_WEBAPP_CLIENT_ID",
@@ -115,7 +115,7 @@ kcadm.sh add-roles -r etrealm --uusername "$SERVICE_USER_USERNAME" --rolename ro
 
 #create users
 echo "create webapp admin user"
-APP_USER_ADMIN_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$APP_USER_ADMIN_ENC_PASSWORD")
+APP_USER_ADMIN_PASSWORD=$(encrypt.sh "$APP_USER_ADMIN_ENC_PASSWORD")
 kcadm.sh create users -r etrealm -s username=$APP_USER_ADMIN_USERNAME -s enabled=true \
 -s email=admin@la-etienda.com \
 -s firstName="Realm Admin" \
@@ -154,7 +154,7 @@ EOF
 
 ##CREATE TEST USER
 echo "create test user"
-APP_TEST_USER_PASSWORD=$(/opt/jasypt/jdecrypt.sh "$APP_USER_TEST_ENC_PASSWORD")
+APP_TEST_USER_PASSWORD=$(encrypt.sh "$APP_USER_TEST_ENC_PASSWORD")
 kcadm.sh create users -r etrealm -s username=$APP_USER_TEST_USERNAME -s enabled=true \
 -s email=myself@la-etienda.com \
 -s firstName="Test User" \

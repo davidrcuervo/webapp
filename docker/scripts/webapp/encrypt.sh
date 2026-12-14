@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-R=/home/claude/.m2/repository
+R=/opt/myjava/.m2/repository \
 
 JAVA_OPTS=()
 

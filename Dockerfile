@@ -34,6 +34,11 @@ FROM etimage AS etjava
 #Create java user and assign java user to docker group
 RUN useradd -g docker -c "Java user" --shell /bin/bash --create-home --home-dir /opt/myjava javauser
 
+## Create directories
+RUN sudo install -d -g docker -m 0750 /opt/webapp
+RUN sudo install -d -g docker -m 0750 /opt/webapp/bin
+ENV WEBAPP_HOME=/opt/webapp
+
 #create directory and set permissions
 WORKDIR /opt/myjava
 
@@ -51,53 +56,54 @@ RUN --mount=type=bind,source=docker/Software,target=/tmp/sw \
   tar -xzf "/tmp/sw/$JDK_TAR" -C /opt/myjava
 ENV JAVA_HOME="/opt/myjava/jdk-$JAVA_VERSION"
 
-##INSTALL jasypt
-RUN sudo install -d -o javauser -g docker -m 0755 /opt/jasypt
-COPY ./docker/Software/jasypt-1.9.3-dist.zip /opt/jasypt/
-COPY ./docker/scripts/jasypt/jdecrypt.sh /opt/jasypt/
-RUN unzip /opt/jasypt/jasypt-1.9.3-dist.zip -d /opt/jasypt
-RUN chmod +x -R /opt/jasypt/jasypt-1.9.3/bin
-RUN rm /opt/jasypt/jasypt-1.9.3-dist.zip
-RUN chmod 755 /opt/jasypt/jdecrypt.sh
-
 ##INSTALL maven
 COPY ./docker/Software/apache-maven-3.10.3-bin.tar.gz /opt/myjava/
 RUN tar -xzvf apache-maven-3.10.3-bin.tar.gz
 RUN rm apache-maven-3.10.3-bin.tar.gz
 ENV M2_HOME=/opt/myjava/apache-maven-3.10.3
-ENV M2=$M2_HOME/bin
 
 ##SET Java environment variables
-ENV PATH="$JAVA_HOME/bin:$M2:/opt/jasypt/jasypt-1.9.3/bin:$PATH"
+ENV PATH="$JAVA_HOME/bin:$M2_HOME/bin:$WEBAPP_HOME/bin:$PATH"
 
 #import self signed certificates in java
 RUN keytool -import -trustcacerts -keystore "$JAVA_HOME/lib/security/cacerts" -storepass changeit -noprompt -alias keycloak -file /opt/docker/certs/kc.crt
 RUN keytool -import -trustcacerts -keystore "$JAVA_HOME/lib/security/cacerts" -storepass changeit -noprompt -alias webapp -file /opt/docker/certs/webapp.crt
 
-##CREATE OPERATING SYSTEM USERS
+## INSTALL ENCRYPTOR
+##Copy scripts
+COPY --chmod=0750 --chown=javauser:docker ./docker/scripts/webapp/. /opt/webapp/bin/.
 
+##Compile library to have access to encyptor
+RUN --mount=type=bind,source=library,target=/tmp/library \
+    mvn clean install -f /tmp/library/pom.xml \
+    -Dmaven.repo.local=/opt/myjava/.m2/repository \
+    -Pcontainer -Dcontainer.target.dir=/opt/webapp/src/library
+
+##CREATE OPERATING SYSTEM USERS
 WORKDIR /opt/docker
 
 #copy private files
-COPY ./docker/private/jasypt-password.txt ./
+COPY ./docker/private/encrypt-key.txt ./
+COPY ./docker/private/encrypt-salt.txt ./
 
 #Create administrator user
 RUN export APP_USER_ADMIN_ENC_PASSWORD=$(cat /opt/docker/webapp.env | grep APP_USER_ADMIN_ENC_PASSWORD | awk -F "=" '{print $2}') && \
-    ADMUSER_PASS=$(/opt/jasypt/jdecrypt.sh "$APP_USER_ADMIN_ENC_PASSWORD" "$(cat jasypt-password.txt)") && \
+    ADMUSER_PASS=$(encrypt.sh -k "$(cat encrypt-key.txt)" -s "$(cat encrypt-salt.txt)" "$APP_USER_ADMIN_ENC_PASSWORD") && \
     ADMUSER_CYPHERED_PASSWORD=$(openssl passwd -1 "$ADMUSER_PASS") && \
     useradd -c "Administrator user" --password "$ADMUSER_CYPHERED_PASSWORD" --shell /bin/bash --create-home --home-dir /home/admuser admuser
 RUN usermod -a -G sudo admuser
 
 #Create a simple user
 RUN export APP_USER_TEST_ENC_PASSWORD=$(cat /opt/docker/webapp.env | grep APP_USER_TEST_ENC_PASSWORD | awk -F "=" '{print $2}') && \
-    SAMSEPI0L_PASS=$(/opt/jasypt/jdecrypt.sh "$APP_USER_TEST_ENC_PASSWORD" "$(cat jasypt-password.txt)") && \
+    SAMSEPI0L_PASS=$(encrypt.sh -k "$(cat encrypt-key.txt)" -s "$(cat encrypt-salt.txt)" "$APP_USER_TEST_ENC_PASSWORD") && \
     SAMSEPI0L_CYPHERED_PASSWORD=$(openssl passwd -1 "$SAMSEPI0L_PASS") && \
     useradd -c "Simple user." --password "$SAMSEPI0L_CYPHERED_PASSWORD" --shell /bin/bash --create-home --home-dir /home/samsepi0l samsepi0l
 
 #remove sesitive files from image
 #RUN rm admuser-password.txt
 #RUN rm samsepi0l-password.txt
-RUN rm jasypt-password.txt
+RUN rm encrypt-key.txt
+RUN rm encrypt-salt.txt
 
 ################################
 ## MY POSTGRESQL IMAGE
@@ -196,11 +202,9 @@ RUN mkdir -m 750 lib
 
 COPY --chmod=0750 --chown=webappuser:docker ./API/. API/.
 COPY --chmod=0750 --chown=webappuser:docker ./application.yml etc/.
-COPY --chmod=0750 --chown=webappuser:docker ./docker/scripts/webapp/. bin/.
 COPY --chmod=0750 --chown=webappuser:docker ./docker/Software/junit-platform-console-standalone-6.0.3.jar lib/.
 
 #Clone the application
-RUN --mount=type=bind,source=library,target=src/library bin/compile.sh library
 RUN --mount=type=bind,source=model,target=src/model bin/compile.sh model
 RUN --mount=type=bind,source=utils,target=src/utils bin/compile.sh utils
 
@@ -252,6 +256,10 @@ RUN PASSWORD=$(openssl passwd -1 secret) && \
     --shell /bin/bash \
     --create-home --home-dir /home/claude \
     claudia
+
+RUN chown -R javauser:docker /opt/myjava/.m2 && \
+    chmod -R g+rwX /opt/myjava/.m2 && \
+    find /opt/myjava/.m2 -type d -exec chmod g+s {} +
 
 USER claudia
 WORKDIR /home/claude

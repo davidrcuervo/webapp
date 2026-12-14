@@ -9,7 +9,8 @@ services:
     working_dir: /opt/mypostgres
     entrypoint: scripts/postgres-entrypoint.sh
     secrets:
-      - jasypt-password
+      - encrypt-key
+      - encrypt-salt
 #    volumes:
 #      - ./docker/scripts/database/postgres-entrypoint.sh:/opt/mypostgres/scripts/postgres-entrypoint.sh
 #      - ./docker/scripts/database/postgres-exitpoint.sh:/opt/mypostgres/scripts/postgres-exitpoint.sh
@@ -43,7 +44,8 @@ services:
     working_dir: /opt/keycloak
     entrypoint: /opt/keycloak/kc.entrypoint.sh
     secrets:
-      - jasypt-password
+      - encrypt-key
+      - encrypt-salt
     depends_on:
       postgres:
         condition: service_healthy
@@ -317,7 +319,6 @@ services:
     environment:
       CLAUDE_CONFIG_DIR: /home/claude/.claude
     secrets:
-      - jasypt-password
       - encrypt-salt
       - encrypt-key
     build:

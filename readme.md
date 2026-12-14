@@ -26,7 +26,8 @@ git clone git@github.com:davidrcuervo/webapp.git
         └── [ ] webapp.crt
         └── [ ] webapp.private.key
         └── [ ] webapp.unsecure.key
-        └── [ ] jasypt-password.txt
+        └── [ ] encrypt-key.txt
+        └── [ ] encrypt-salt.txt
 ````
 
 ## Download software
@@ -35,7 +36,6 @@ Download software to folder ```$APP_ROOT_FOLDER/docker/Software```
 
 + [ ] ```jdk-25.0.5.1_linux-x64_bin.tar.gz``` | Link: [Java SE Development Kit 25.0.2 downloads](https://www.oracle.com/ca-en/java/technologies/downloads/#jdk25-linux)
 + [ ] ```apache-maven-3.10.3-bin.tar.gz``` | Link: [Downloading Apache Maven 3.10.3](https://maven.apache.org/download.cgi)
-+ [ ] ```jasypt-1.9.3-dist.zip``` | Link: [jasypt 1.9.3 (binaries and javadocs)](https://github.com/jasypt/jasypt/releases/download/jasypt-1.9.3/jasypt-1.9.3-dist.zip)
 + [ ] ```keycloak-26.8.2.zip``` | Link: [Keycloak Downloads 26.8.2](https://www.keycloak.org/downloads)
 + [ ] ```junit-platform-console-standalone-6.1.3.jar``` | Link: [Maven Repository | org/junit/platform/junit-platform-console-standalone/6.1.3](https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.1.3/)
 
@@ -45,7 +45,8 @@ Download software to folder ```$APP_ROOT_FOLDER/docker/Software```
 
 ## create passwords
 
-+ [ ] jasypt-password.txt
++ [ ] encrypt-key.txt
++ [ ] encrypt-salt.txt
 
 ## Edit environmental file ```$APP_ROOT_FOLDER/docker/.env```
 
@@ -112,25 +113,19 @@ export PATH="$KC_HOME/bin:$PATH"
 ```
 
 ## Encrypt passwords
-### Encrypt by using jasypt bin script
-```bash
-#ENCRYPT
-/opt/jasypt/jasypt-1.9.3/bin/encrypt.sh algorithm="PBEWITHHMACSHA512ANDAES_256" saltGeneratorClassName="org.jasypt.salt.RandomSaltGenerator" ivGeneratorClassName="org.jasypt.iv.RandomIvGenerator" \
-password="password" input="plainsecretpassword"
-    
-#DECRYPT
-/opt/jasypt/jasypt-1.9.3/bin/decrypt.sh algorithm="PBEWITHHMACSHA512ANDAES_256" saltGeneratorClassName="org.jasypt.salt.RandomSaltGenerator" ivGeneratorClassName="org.jasypt.iv.RandomIvGenerator" \
-password="password" input="encryptedsecretpassword"
+**ENCRYPT SECRETS**
 ```
+# Get help
+./docker/scripts/webapp/encrypt.sh --help
 
-### Encrypt by using maven plugin
-```bash
-#ENCRYPT
-mvn jasypt:encrypt-value -Djasypt.encryptor.password="password" -Djasypt.plugin.value="DEC(plain)" -f pom.xml
-    
-#DECRYPT
-mvn jasypt:decrypt-value -Djasypt.encryptor.password="password" -Djasypt.plugin.value="ENC(encrypted)" -f pom.xml
+# Encrypt
+./docker/scripts/webapp/encrypt.sh --key encryptorkey --salt a1b2c3d4e5 password
+
+# Decrypt. Input must start with {cipher}
+./docker/scripts/webapp/encrypt.sh --key encryptorkey --salt a1b2c3d4e5 {cipher}5b1e...
 ```
++ **Key** Encryption key. If omitted, `-Dwebapp.encrypt.key`, if omitted checks for environment variable `ENCRYPT_KEY`, if also omitted it sets to default key 'secret'
++ **salt** Hex salt (characters 0-9 a-f). If omitted, `-Dwebapp.encrypt.salt`, if omitted checks for environment variable `ENCRYPT_SALT`, if also omitted it sets to default salt 'deadbeef'
 
 ## Create a self-signed certificate
 ### Commands
