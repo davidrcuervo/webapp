@@ -8,7 +8,7 @@ import com.laetienda.model.schema.DbItem;
 import com.laetienda.schema.repository.ItemRepository;
 import com.laetienda.schema.repository.SchemaRepository;
 import com.laetienda.lib.options.Attention;
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiUser;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

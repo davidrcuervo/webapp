@@ -1,4 +1,4 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.lib.service.ToolBoxService;
 import com.laetienda.model.schema.DbGroup;

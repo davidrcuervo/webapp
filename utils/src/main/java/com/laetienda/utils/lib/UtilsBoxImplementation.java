@@ -4,7 +4,7 @@ import com.laetienda.lib.exception.NotValidCustomException;
 import com.laetienda.model.kc.KcUser;
 import com.laetienda.model.user.TestUserDto;
 import com.laetienda.model.user.Usuario;
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

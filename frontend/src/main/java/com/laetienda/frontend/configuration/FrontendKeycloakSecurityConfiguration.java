@@ -20,7 +20,7 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import java.net.URI;
 import java.util.*;
@@ -63,7 +63,7 @@ public class FrontendKeycloakSecurityConfiguration {
                         anyRequest().authenticated()
                 );
         http.csrf(csrf ->
-                csrf.ignoringRequestMatchers(new AntPathRequestMatcher(actuator))
+                csrf.ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern(actuator))
         );
 
         http.oauth2Login(Customizer.withDefaults())

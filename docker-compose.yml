@@ -121,7 +121,7 @@ services:
   user:
     image: etienda/user:1.0
     user: webappuser
-    working_dir: /opt/webapp
+    working_dir: ${WEBAPP_HOME}
     entrypoint: ["./bin/safestart.sh"]
     command:
       - userKc
@@ -157,78 +157,87 @@ services:
   schema:
     image: etienda/schema:1.0
     user: webappuser
-    working_dir: /opt/webapp
+    working_dir: ${WEBAPP_HOME}
     entrypoint: [ "./bin/safestart.sh" ]
     command:
       - schema
       - ${PORT_SCHEMA}
     secrets:
-      - jasypt-password
+      - encrypt-key
+      - encrypt-salt
     depends_on:
       user:
         condition: service_healthy
     networks:
       - backend
     ports:
-      - "8083:8083"
+      - "${PORT_SCHEMA}:${PORT_SCHEMA}"
     env_file:
       - .env
     environment:
-      - HOME=/opt/webapp
+      - HOME=${WEBAPP_HOME}
     healthcheck:
-      test: [ "CMD","curl","--fail","http://etschema:8083/actuator/health" ]
+      test: [ "CMD","curl","--fail","http://schema:${PORT_SCHEMA}/actuator/health" ]
       interval: 20s
       timeout: 10s
       retries: 5
       start_period: 2m
     build:
-      target: etschema
-    volumes:
-      - ./application.yml:/opt/webapp/etc/application.yml
+      target: schema
+      args:
+        - ARCHITECTURE=${ARCHITECTURE}
+        - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
+#    volumes:
+#      - ./application.yml:/opt/webapp/etc/application.yml
 #      - ./docker/scripts/webapp:/opt/webapp/bin
 
   messenger:
-    image: etienda/mail:1.0
+    image: etienda/messenger:1.0
     user: webappuser
-    working_dir: /opt/webapp
+    working_dir: ${WEBAPP_HOME}
     entrypoint: [ "./bin/safestart.sh" ]
     command:
       - messenger
       - ${PORT_MESSENGER}
     secrets:
-      - jasypt-password
+      - encrypt-salt
+      - encrypt-key
     depends_on:
       user:
         condition: service_healthy
     networks:
       - backend
     ports:
-      - "8082:8082"
+      - "${PORT_MESSENGER}:${PORT_MESSENGER}"
     env_file:
       - .env
-    environment:
-      - HOME=/opt/webapp
     healthcheck:
-      test: [ "CMD","curl","--fail","http://etmail:8082/actuator/health" ]
+      test: [ "CMD","curl","--fail","http://messenger:${PORT_MESSENGER}/actuator/health" ]
       interval: 20s
       timeout: 10s
       retries: 5
       start_period: 2m
     build:
-      target: etmail
-    volumes:
-      - ./application.yml:/opt/webapp/etc/application.yml
+      target: messenger
+      args:
+        - ARCHITECTURE=${ARCHITECTURE}
+        - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
+#    volumes:
+#      - ./application.yml:/opt/webapp/etc/application.yml
 
   company:
     image: etienda/company:1.0
     user: webappuser
-    working_dir: /opt/webapp
+    working_dir: ${WEBAPP_HOME}
     entrypoint: [ "./bin/safestart.sh" ]
     command:
       - company
       - ${PORT_COMPANY}
     secrets:
-      - jasypt-password
+      - encrypt-key
+      - encrypt-salt
     depends_on:
       user:
         condition: service_healthy
@@ -239,32 +248,35 @@ services:
     networks:
       - backend
     ports:
-      - "8084:8084"
+      - "${PORT_COMPANY}:${PORT_COMPANY}"
     env_file:
       - .env
-    environment:
-      - HOME=/opt/webapp
     healthcheck:
-      test: [ "CMD","curl","--fail","http://etcompany:8084/actuator/health" ]
+      test: [ "CMD","curl","--fail","http://company:${PORT_COMPANY}/actuator/health" ]
       interval: 20s
       timeout: 10s
       retries: 5
       start_period: 2m
     build:
-      target: etcompany
-    volumes:
-      - ./application.yml:/opt/webapp/etc/application.yml
+      target: company
+      args:
+        - ARCHITECTURE=${ARCHITECTURE}
+        - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
+#    volumes:
+#      - ./application.yml:/opt/webapp/etc/application.yml
 
   frontend:
     image: etienda/frontend:1.0
     user: webappuser
-    working_dir: /opt/webapp
+    working_dir: ${WEBAPP_HOME}
     entrypoint: ["./bin/safestart.sh"]
     command:
       - frontend
       - ${PORT_FRONTEND}
     secrets:
-      - jasypt-password
+      - encrypt-salt
+      - encrypt-key
     depends_on:
       user:
         condition: service_healthy
@@ -275,19 +287,21 @@ services:
     networks:
       - backend
 #    ports:
-#      - "8080:8080"
+#      - "${PORT_FRONTEND}:${PORT_FRONTEND}"
     env_file:
       - .env
-    environment:
-      - HOME=/opt/webapp
     healthcheck:
-      test: [ "CMD","curl","--fail","http://frontend:8080/actuator/health" ]
+      test: [ "CMD","curl","--fail","http://frontend:${PORT_FRONTEND}/actuator/health" ]
       interval: 20s
       timeout: 10s
       retries: 5
       start_period: 2m
     build:
       target: frontend
+      args:
+        - ARCHITECTURE=${ARCHITECTURE}
+        - JAVA_VERSION=${JAVA_VERSION}
+        - WEBAPP_HOME=${WEBAPP_HOME}
 #    volumes:
 #      - ./frontend:/opt/webapp/src/frontend
 

@@ -1,4 +1,4 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.model.messager.EmailMessage;
 import com.laetienda.model.user.Usuario;
@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
 public class MessengerApiImplementation extends ApiClientImplementation implements MessengerApi{

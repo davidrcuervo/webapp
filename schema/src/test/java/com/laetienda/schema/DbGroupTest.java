@@ -8,7 +8,7 @@ import com.laetienda.model.schema.DbGroup;
 import com.laetienda.model.schema.ItemTypeA;
 import com.laetienda.model.user.TestUserDto;
 import com.laetienda.utils.lib.UtilsBox;
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiUser;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

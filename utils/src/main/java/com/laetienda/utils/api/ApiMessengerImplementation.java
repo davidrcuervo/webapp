@@ -1,4 +1,4 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;

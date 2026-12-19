@@ -7,7 +7,7 @@ import com.laetienda.model.schema.DbGroup;
 import com.laetienda.model.schema.DbItem;
 import com.laetienda.schema.repository.DbGroupRepository;
 import com.laetienda.schema.repository.ItemRepository;
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;

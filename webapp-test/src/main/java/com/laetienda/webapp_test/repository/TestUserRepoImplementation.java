@@ -2,7 +2,7 @@ package com.laetienda.webapp_test.repository;
 
 import com.laetienda.model.kc.KcUser;
 import com.laetienda.model.user.Usuario;
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

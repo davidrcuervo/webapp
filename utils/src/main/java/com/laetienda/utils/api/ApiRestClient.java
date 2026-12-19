@@ -1,10 +1,7 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.model.schema.DbItem;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;

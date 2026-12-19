@@ -4,7 +4,6 @@ import com.laetienda.frontend.service.FrontendUserService;
 import com.laetienda.frontend.repository.FormRepository;
 import com.laetienda.frontend.service.ThankYouPageService;
 import com.laetienda.model.kc.KcUser;
-import com.laetienda.utils.service.RestClientService;
 import com.laetienda.model.user.Usuario;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +23,7 @@ public class UserController {
 
     @Autowired private FormRepository formRepository;
     @Autowired private ThankYouPageService thankYouService;
-    @Autowired private RestClientService restClientService;
+//    @Autowired private RestClientService restClientService;
     @Autowired private Environment env;
     @Autowired private FrontendUserService service;
 

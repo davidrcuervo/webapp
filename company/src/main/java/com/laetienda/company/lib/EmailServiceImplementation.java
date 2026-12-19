@@ -3,17 +3,14 @@ package com.laetienda.company.lib;
 import com.laetienda.lib.exception.NotValidCustomException;
 import com.laetienda.model.company.Friend;
 import com.laetienda.model.messager.EmailMessage;
-import com.laetienda.utils.service.api.ApiMessenger;
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiMessenger;
+import com.laetienda.utils.api.ApiUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
-
-import java.util.HashSet;
 
 @Component
 public class EmailServiceImplementation implements EmailService{

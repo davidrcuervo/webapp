@@ -1,12 +1,10 @@
 package com.laetienda.messenger.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.laetienda.lib.exception.NotValidCustomException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.laetienda.model.messager.EmailMessage;
 
-import com.laetienda.utils.service.api.ApiUser;
+import com.laetienda.utils.api.ApiUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +17,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.server.ServerErrorException;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -103,7 +100,7 @@ public class EmailServiceImplementation implements EmailService{
                 log.trace("EMAIL_SERVICE::buildItem $clazzName: {}", message.getClazzName());
                 context.setVariable("item", json.readValue(message.getJsonItem(), clazz));
 
-            } catch (ClassNotFoundException | JsonProcessingException e) {
+            } catch (ClassNotFoundException | JacksonException e) {
                 log.error("EMAIL_SERVICE::buildItem. $error: {}", e.getMessage());
                 throw new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
             }

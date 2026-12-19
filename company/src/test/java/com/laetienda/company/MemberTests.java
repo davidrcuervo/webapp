@@ -1,6 +1,5 @@
 package com.laetienda.company;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.laetienda.lib.options.CompanyMemberPolicy;
 import com.laetienda.lib.options.CompanyMemberStatus;
 import com.laetienda.model.company.Company;
@@ -9,16 +8,18 @@ import com.laetienda.model.user.TestUserDto;
 import com.laetienda.utils.lib.UtilsBox;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Map;
@@ -208,11 +209,13 @@ public class MemberTests {
         repo.deleteCompany(company.getId(), USERS[1].getToken());
     }
 
+    @Disabled("TODO: Missing to implement")
     @Test
     public void getAllMembersErrorWhenInvalidParam() throws Exception {
         fail();
     }
 
+    @Disabled("TODO: Missing to implement")
     @Test
     public void getAllMembersErrorWhenIsNoManager() throws Exception {
         fail();

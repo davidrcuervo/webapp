@@ -1,9 +1,8 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.model.messager.EmailMessage;
 import com.laetienda.model.user.Usuario;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
 public interface MessengerApi extends ApiClient {

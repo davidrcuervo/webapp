@@ -1,7 +1,6 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.model.schema.DbItem;
-import com.laetienda.model.schema.ItemTypeA;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
 

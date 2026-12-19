@@ -5,7 +5,7 @@ import com.laetienda.lib.interfaces.InputOptions;
 import com.laetienda.model.company.Company;
 import com.laetienda.model.company.Member;
 import com.laetienda.model.user.TestUserDto;
-import com.laetienda.utils.service.api.ApiCompany;
+import com.laetienda.utils.api.ApiCompany;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

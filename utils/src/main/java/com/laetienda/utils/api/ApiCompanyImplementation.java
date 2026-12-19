@@ -1,4 +1,4 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.lib.options.CompanyMemberPolicy;
 import com.laetienda.lib.interfaces.InputOptions;

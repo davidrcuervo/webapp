@@ -218,30 +218,38 @@ RUN --mount=type=bind,source=userKc,target=$WEBAPP_HOME/src/userKc \
 ############################################
 ## SCHEMA SERVICE
 ############################################
-FROM etwebapp AS etschema
+FROM webapp AS schema
 
-RUN --mount=type=bind,source=schema,target=src/schema bin/compile.sh schema
+RUN --mount=type=bind,source=schema,target=$WEBAPP_HOME/src/schema \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh schema
 
 ############################################
 ## MESSENGER SERVICE
 ############################################
-FROM etwebapp AS etmail
+FROM webapp AS messenger
 
-RUN --mount=type=bind,source=messenger,target=src/messenger bin/compile.sh messenger
+RUN --mount=type=bind,source=messenger,target=$WEBAPP_HOME/src/messenger \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh messenger
 
 ############################################
 ## COMPANY SERVICE
 ############################################
-FROM etwebapp AS etcompany
+FROM webapp AS company
 
-RUN --mount=type=bind,source=company,target=src/company bin/compile.sh company
+RUN --mount=type=bind,source=company,target=$WEBAPP_HOME/src/company \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh company
 
 ############################################
 ## FRONTEND SERVICE
 ############################################
-FROM etwebapp AS frontend
+FROM webapp AS frontend
 
-RUN --mount=type=bind,source=frontend,target=src/frontend bin/compile.sh frontend
+RUN --mount=type=bind,source=frontend,target=$WEBAPP_HOME/src/frontend \
+    runuser -u webappuser -- \
+    $WEBAPP_HOME/bin/compile.sh frontend
 
 ############################################
 ## CLAUDE

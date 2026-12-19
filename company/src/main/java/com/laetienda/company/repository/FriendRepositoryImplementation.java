@@ -2,7 +2,7 @@ package com.laetienda.company.repository;
 
 import com.laetienda.lib.exception.NotValidCustomException;
 import com.laetienda.model.company.Friend;
-import com.laetienda.utils.service.api.ApiSchema;
+import com.laetienda.utils.api.ApiSchema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;

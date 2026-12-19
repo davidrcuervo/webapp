@@ -1,4 +1,4 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import com.laetienda.model.schema.DbGroup;
 import org.springframework.web.client.HttpStatusCodeException;

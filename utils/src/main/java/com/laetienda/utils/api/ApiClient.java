@@ -1,4 +1,4 @@
-package com.laetienda.utils.service.api;
+package com.laetienda.utils.api;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;

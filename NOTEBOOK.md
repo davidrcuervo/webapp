@@ -104,7 +104,7 @@ mvn clean install -f utils/pom.xml \
 ```
 
 **Schema - development**
-```
+```bash
 mvn clean install -f schema/pom.xml \
 -Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
 -Dencrypt.key="$(cat /run/secrets/encrypt-key)" \
@@ -114,7 +114,7 @@ mvn clean install -f schema/pom.xml \
 ```
 
 ## Build - User Module
-```
+```bash
 mvn clean install -f userKc/pom.xml \
 -Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
 -Dencrypt.key="$(cat /run/secrets/encrypt-key)" \
@@ -148,7 +148,7 @@ mvn clean test -f userKc/pom.xml -Dtest='UserTest#find' \
 ```
 
 ### Test - User Module - Production
-```
+```bash
 java -cp "$WEBAPP_HOME/lib/junit-platform-console-standalone-6.0.3.jar:$DIR/classes:$DIR/test-classes:$WEBAPP_HOME/lib/*" \
   "-Dencrypt.key=$ENCRYPT_KEY" \
   "-Dencrypt.salt=$ENCRYPT_SALT" \
@@ -159,13 +159,55 @@ java -cp "$WEBAPP_HOME/lib/junit-platform-console-standalone-6.0.3.jar:$DIR/clas
 
 ## Test - Schema module
 
-**test all**
-```
+**Schema - test all**
+```bash
 mvn clean test -f schema/pom.xml \
 "-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
 "-Dencrypt.key=$(cat /run/secrets/encrypt-key)" \
 "-Dencrypt.salt=$(cat /run/secrets/encrypt-salt)" \
 "-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/"
+```
+
+## Test - Messenger module
+
+**Messenger - test all**
+```bash
+mvn clean test -f messenger/pom.xml \
+"-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
+"-Dencrypt.key=$(cat /run/secrets/encrypt-key)" \
+"-Dencrypt.salt=$(cat /run/secrets/encrypt-salt)" \
+"-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/"
+```
+
+## Test - Company module
+
+**Company - test all**
+```bash
+mvn clean test -f company/pom.xml \
+"-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
+"-Dencrypt.key=$(cat /run/secrets/encrypt-key)" \
+"-Dencrypt.salt=$(cat /run/secrets/encrypt-salt)" \
+"-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/"
+```
+
+## Test - Frontend
+
+**Frontend - Test All**
+```bash
+mvn clean test -f frontend/pom.xml \
+"-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
+"-Dencrypt.key=$(cat /run/secrets/encrypt-key)" \
+"-Dencrypt.salt=$(cat /run/secrets/encrypt-salt)" \
+"-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/"
+```
+
+**Frontend - Test single method**
+```bash
+mvn clean test -f frontend/pom.xml -Dtest='FrontendCompanyTest#getAllCompanyLayout' \
+-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository \
+-Dencrypt.key="$(cat /run/secrets/encrypt-key)" \
+-Dencrypt.salt="$(cat /run/secrets/encrypt-salt)" \
+-Dspring.config.additional-location=$(pwd)/API/,$(pwd)/
 ```
 
 # RUNNING
