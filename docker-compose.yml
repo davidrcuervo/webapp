@@ -100,7 +100,7 @@ services:
       - ./docker/scripts/nginx:/opt/nginx
 
   java:
-    image: etienda/java:1.0
+    image: ${WEBAPP_NAME}/java:1.0
     secrets:
       - jasypt-password
     networks:
@@ -119,7 +119,7 @@ services:
 #      - ./docker/scripts/jasypt/jdecrypt.sh:/opt/jasypt/jdecrypt.sh
 
   user:
-    image: etienda/user:1.0
+    image: ${WEBAPP_NAME}/user:1.0
     user: webappuser
     working_dir: ${WEBAPP_HOME}
     entrypoint: ["./bin/safestart.sh"]
@@ -155,7 +155,7 @@ services:
 #      - ./docker/scripts/webapp:/opt/webapp/bin
 
   schema:
-    image: etienda/schema:1.0
+    image: ${WEBAPP_NAME}/schema:1.0
     user: webappuser
     working_dir: ${WEBAPP_HOME}
     entrypoint: [ "./bin/safestart.sh" ]
@@ -193,7 +193,7 @@ services:
 #      - ./docker/scripts/webapp:/opt/webapp/bin
 
   messenger:
-    image: etienda/messenger:1.0
+    image: ${WEBAPP_NAME}/messenger:1.0
     user: webappuser
     working_dir: ${WEBAPP_HOME}
     entrypoint: [ "./bin/safestart.sh" ]
@@ -228,7 +228,7 @@ services:
 #      - ./application.yml:/opt/webapp/etc/application.yml
 
   company:
-    image: etienda/company:1.0
+    image: ${WEBAPP_NAME}/company:1.0
     user: webappuser
     working_dir: ${WEBAPP_HOME}
     entrypoint: [ "./bin/safestart.sh" ]
@@ -267,7 +267,7 @@ services:
 #      - ./application.yml:/opt/webapp/etc/application.yml
 
   frontend:
-    image: etienda/frontend:1.0
+    image: ${WEBAPP_NAME}/frontend:1.0
     user: webappuser
     working_dir: ${WEBAPP_HOME}
     entrypoint: ["./bin/safestart.sh"]
