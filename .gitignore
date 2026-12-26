@@ -2,6 +2,7 @@
 /.idea
 .idea/modules.xml
 /.docker
+/.claude/worktrees
 /.claude_config
 /frontend/target
 /library/target

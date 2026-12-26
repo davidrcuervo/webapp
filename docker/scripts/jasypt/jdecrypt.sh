@@ -1,7 +1,6 @@
 #!/bin/bash
 
 SECRET_FILE="/run/secrets/jasypt-password"
-#SECRET_FILE="$(dirname $(dirname $(pwd)))/private/jasypt-password.txt"
 #POM_XML="$(pwd)/pom.xml"
 POM_XML="/opt/jasypt/pom.xml"
 DIR=$(dirname "$0")

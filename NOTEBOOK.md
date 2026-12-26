@@ -131,11 +131,11 @@ mvn clean install -f userKc/pom.xml \
 **Test all - dev**
 ```bash
 ( set -a; . <(tr -d '\r' < .env | grep -E '^[A-Za-z_][A-Za-z0-9_]*='); set +a
-mvn clean test -f userKc/pom.xml \
--Dmaven.repo.local=/opt/myjava/.m2/repository \
--Dencrypt.key=$(cat /run/secrets/encrypt-key) \
--Dencrypt.salt=$(cat /run/secrets/encrypt-salt) \
--Dspring.config.additional-location=$(pwd)/API/,$(pwd)/ )
+mvn clean test -f "$WEBAPP_HOME/src/userKc/pom.xml" \
+"-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
+"-Dencrypt.key=$(cat /run/secrets/encrypt-key)" \
+"-Dencrypt.salt=$(cat /run/secrets/encrypt-salt)" \
+"-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/" )
 ```
 **Test User specific method - dev**
 ```bash

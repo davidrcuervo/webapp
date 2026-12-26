@@ -102,7 +102,8 @@ services:
   java:
     image: ${WEBAPP_NAME}/java:1.0
     secrets:
-      - jasypt-password
+      - encrypt-salt
+      - encrypt-key
     networks:
       - backend
     env_file:
@@ -311,7 +312,8 @@ services:
     working_dir: /opt/webapp
     entrypoint: /bin/bash
     secrets:
-      - jasypt-password
+      - encrypt-key
+      - encrypt-salt
     depends_on:
       - postgres
       - keycloak
@@ -331,13 +333,14 @@ services:
   claude:
     image: ${WEBAPP_NAME}/claude:2.1.346
     init: true
-    entrypoint: ["/home/claude/.local/bin/claude"]
-    working_dir: /home/claude/${WEBAPP_NAME}
+    user: claudia
+    entrypoint: ["/home/claudia/.local/bin/claude"]
+    working_dir: ${WEBAPP_HOME}
     env_file:
       - .env
       - ./docker/private/claude.env
     environment:
-      CLAUDE_CONFIG_DIR: /home/claude/.claude
+      CLAUDE_CONFIG_DIR: /home/claudia/.claude
     secrets:
       - encrypt-salt
       - encrypt-key
@@ -350,8 +353,8 @@ services:
     networks:
       - backend
     volumes:
-      - ./.claude_config:/home/claude/.claude
-      - ./:/home/claude/${WEBAPP_NAME}
+      - ./.claude_config:/home/claudia/.claude
+      - ./:/home/claudia/${WEBAPP_NAME}
       - ./docker/scripts/webapp:$WEBAPP_HOME/bin
       - ./API:$WEBAPP_HOME/API
       - ./application.yml:$WEBAPP_HOME/etc/application.yml
@@ -360,13 +363,14 @@ services:
       - ./utils:$WEBAPP_HOME/src/utils
       - ./userKc:$WEBAPP_HOME/src/userKc
       - ./schema:$WEBAPP_HOME/src/schema
+      - ./messenger:${WEBAPP_HOME}/src/messenger
+      - ./company:${WEBAPP_HOME}/src/company
+      - ./.claude:$WEBAPP_HOME/.claude
 
 networks:
   backend:
 
 secrets:
-  jasypt-password:
-    file: docker/private/jasypt-password.txt
   encrypt-key:
     file: docker/private/encrypt-key.txt
   encrypt-salt:

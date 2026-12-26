@@ -45,7 +45,7 @@ echo "keycloak database url: $SCHEMA_KEYCLOAK_URL"
 echo "keycloak database username: $SCHEMA_KEYCLOAK_USERNAME"
 
 #START KEYCLOAK
-$HOME/keycloak-26.8.2/bin/kc.sh start \
+$HOME/keycloak-26.8.4/bin/kc.sh start \
 --db=$SCHEMA_TYPE \
 --db-url=$SCHEMA_KEYCLOAK_URL \
 --db-username=$SCHEMA_KEYCLOAK_USERNAME \

@@ -10,7 +10,7 @@ echo "Compiling starting..."
 function compile() {
   mvn clean -Dmaven.repo.local=$REPO_LOCAL -Pcontainer -Dcontainer.target.dir=$OUTPUT_DIR -f $DIR/pom.xml
 
-  if mvn install -DskipTests -Dmaven.repo.local=$REPO_LOCAL \
+  if mvn install -DskipTests \
   "-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
   -Pcontainer "-Dcontainer.target.dir=$OUTPUT_DIR" \
   -f "$DIR/pom.xml"; then

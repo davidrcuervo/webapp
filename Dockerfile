@@ -168,7 +168,7 @@ FROM etjava AS keycloaket
 
 RUN useradd -g docker -c "Keycloak application user" --shell /bin/bash --create-home --home-dir /opt/keycloak keycloak
 
-COPY ./docker/Software/keycloak-26.8.2.zip /opt/keycloak
+COPY ./docker/Software/keycloak-26.8.4.zip /opt/keycloak
 
 WORKDIR /opt/keycloak
 COPY ./docker/scripts/keycloak .
@@ -180,11 +180,11 @@ RUN chown keycloak:docker /opt/docker/certs/kc.unsecure.key
 
 USER keycloak
 
-RUN unzip keycloak-26.8.2.zip
-RUN rm keycloak-26.8.2.zip
+RUN unzip keycloak-26.8.4.zip
+RUN rm keycloak-26.8.4.zip
 
 ENV HOME=/opt/keycloak
-ENV PATH="$HOME/keycloak-26.8.2/bin:$PATH"
+ENV PATH="$HOME/keycloak-26.8.4/bin:$PATH"
 
 ############################################
 ## MY webapp IMAGE
@@ -255,14 +255,14 @@ RUN --mount=type=bind,source=frontend,target=$WEBAPP_HOME/src/frontend \
 ## CLAUDE
 ############################################
 
-FROM webapp as claude
+FROM webapp AS claude
 
 RUN PASSWORD=$(openssl passwd -1 secret) && \
     useradd -c "User to run claude assistant" \
     -g docker \
     --password "$PASSWORD" \
     --shell /bin/bash \
-    --create-home --home-dir /home/claude \
+    --create-home --home-dir /home/claudia \
     claudia
 
 RUN chmod -R g+rwX $WEBAPP_HOME/.m2 && \
@@ -270,11 +270,13 @@ RUN chmod -R g+rwX $WEBAPP_HOME/.m2 && \
 RUN chmod -R g+w $WEBAPP_HOME/target
 RUN chmod -R g+w $WEBAPP_HOME/lib
 
-USER claudia
-WORKDIR /home/claude
-ENV HOME=/home/claude
+WORKDIR /home/claudia
 
-RUN curl -fsSL -O https://claude.ai/install.sh
+RUN runuser -u claudia -- curl -fsSL -O https://claude.ai/install.sh
 RUN chmod +x install.sh
-RUN ./install.sh
+RUN runuser -u claudia -- ./install.sh
 RUN rm install.sh
+
+ENV CLAUDIA_HOME=/home/claudia
+ENV CLAUDE_CONFIG_DIR=$CLAUDIA_HOME/.claude
+ENV PATH="$CLAUDIA_HOME/.local/bin:$PATH"
