@@ -2,7 +2,6 @@
 
 WEBAPP_HOME="${WEBAPP_HOME:-/webapp}"
 DIR="$WEBAPP_HOME/src"
-OUTPUT_DIR="$WEBAPP_HOME/target"
 
 function safestart() {
   if "$WEBAPP_HOME/bin/test.sh" "$1"; then
@@ -20,11 +19,7 @@ if [ -z "$1" ]; then
 fi
 
 DIR="$DIR/$1"
-OUTPUT_DIR="$OUTPUT_DIR/$1"
-#JAR_FILE="$HOME/target/$1/$1.jar"
 
 echo "INFO: Application folder to compile: $DIR"
-echo "INFO: Destination folder: $OUTPUT_DIR"
-#echo "INFO: Jar File: $JAR_FILE"
 
 safestart "$1" "$2"

@@ -11,15 +11,9 @@ function arret(){
   exit 0
 }
 
-function run() {
-    mvn spring-boot:run \
-    "-Dspring-boot.run.jvmArguments=-Djasypt.encryptor.password=$JASYPT_PASSWORD \
-    -Dspring.config.additional-location=$DIR/spring/API/,$DIR/spring/" \
-    -f "$1"
-}
-
 function start() {
-  java -ea "-Dencrypt.key=$ENCRYPT_KEY" \
+  java -ea "-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
+  "-Dencrypt.key=$ENCRYPT_KEY" \
   "-Dencrypt.salt=$ENCRYPT_SALT" \
   "-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/" \
   -jar "$JAR_FILE"
@@ -46,7 +40,7 @@ if [ -z "$ENCRYPT_SALT" ]; then
 fi
 
 
-JAR_FILE="$WEBAPP_HOME/target/$1/$1.jar"
+JAR_FILE="$WEBAPP_HOME/.m2/repository/com/laetienda/$1/1.0-SNAPSHOT/$1-1.0-SNAPSHOT.jar"
 echo "INFO: Jar file is: $JAR_FILE"
 echo "INFO: Service will run on port: $2"
 trap 'arret "$2"' SIGTERM SIGINT SIGQUIT SIGHUP

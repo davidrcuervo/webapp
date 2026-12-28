@@ -15,10 +15,10 @@ function test_with_junitStandalone() {
 }
 
 function test_with_maven() {
-  mvn -o surefire:test -f "$WEBAPP_HOME/src/$1/pom.xml" \
-      -Pcontainer "-Dcontainer.target.dir=$WEBAPP_HOME/target/$1" \
+  mvn -o surefire:test -f "$POM" \
       "-Dmaven.repo.local=$WEBAPP_HOME/.m2/repository" \
-      "-Dencrypt.key=$ENCRYPT_KEY" "-Dencrypt.salt=$ENCRYPT_SALT" \
+      "-Dencrypt.key=$ENCRYPT_KEY" \
+      "-Dencrypt.salt=$ENCRYPT_SALT" \
       "-Dspring.config.additional-location=$WEBAPP_HOME/API/,$WEBAPP_HOME/etc/"
 }
 
@@ -28,6 +28,7 @@ if [ -z "$1" ]; then
 fi
 
 DIR="$WEBAPP_HOME/target/$1"
+POM="/opt/webapp/.m2/repository/com/laetienda/$1/1.0-SNAPSHOT/$1-1.0-SNAPSHOT.pom"
 
 test_with_junitStandalone
-#test_with_maven "$1"
+#test_with_maven
